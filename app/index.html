@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef2fb">
+  <title>Lokki — Find and guard your vehicle</title>
+  <link rel="icon" type="image/png" href="assets/lokki-logomark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/lokki.css">
+</head>
+<body class="glow">
+
+<!-- Icon set (stroke icons, drawn in currentColor) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></symbol>
+  <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.2"/><circle cx="19" cy="16" r="3.2"/><path d="M5 16l4-6h5l3 6"/><path d="M14 10l-1.5-3H10M17 16l-2-6h3"/></symbol>
+  <symbol id="i-unit" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 3l6 16-6-4-6 4z"/></symbol>
+  <symbol id="i-sat" viewBox="0 0 24 24"><path d="M5 19a9 9 0 0114-14"/><path d="M8 16a5 5 0 017-7"/><circle cx="6" cy="18" r="1.5"/></symbol>
+</svg>
+
+<button class="btn btn--dark sim-tab" id="simTab" type="button" aria-expanded="false" aria-controls="sim">
+  <svg class="svg" aria-hidden="true"><use href="#i-chip"/></svg> Hardware
+</button>
+
+<main class="stage">
+
+  <!-- ============================ PHONE ============================ -->
+  <div class="device">
+    <div class="app glow" id="app">
+
+      <!-- Incoming SMS banner (what the owner's phone shows) -->
+      <button class="banner" id="banner" type="button" hidden>
+        <span class="banner__icon"><svg class="svg" aria-hidden="true"><use href="#i-msg"/></svg></span>
+        <span class="grow">
+          <span class="banner__from">Messages · Lokki Unit <time id="bannerTime"></time></span>
+          <span class="banner__text" id="bannerText"></span>
+        </span>
+      </button>
+
+      <!-- WELCOME -->
+      <section class="screen screen--center" data-screen="welcome" aria-label="Welcome">
+        <img class="welcome__mark" src="assets/lokki-logomark.png" alt="Lokki fox logo">
+        <h1 class="welcome__title"><img class="welcome__wordmark" src="assets/lokki-wordmark.png" alt="Lokki"></h1>
+        <p class="welcome__lead">Know where you parked.<br>Know if your vehicle moves.</p>
+        <button class="btn btn--primary btn--lg btn--block" style="margin-top:28px" data-go="pair" type="button">Set up my vehicle</button>
+      </section>
+
+      <!-- PAIR / SETUP -->
+      <section class="screen screen--scroll screen--setup" data-screen="pair" aria-label="Set up" hidden>
+        <div class="bar bar--stack">
+          <button class="icon-btn back" data-go="welcome" type="button" aria-label="Back"><svg class="svg" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <h2 class="title title--xl">Set up Lokki</h2>
+        </div>
+        <div class="section-label" id="lblType">1 · What do you ride or drive?</div>
+        <div class="grid-2 choices" role="radiogroup" aria-labelledby="lblType">
+          <button class="choice" type="button" role="radio" data-vehicle="motorcycle">
+            <span class="choice__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+            <span class="choice__art"><svg class="veh" viewBox="0 0 64 40" aria-hidden="true"><path class="veh-soft" d="M17 26.8h17"/><path class="veh-line" d="M13 28l11-5M51 28l-7-16M41.5 10.6l6.2-1.3"/><circle class="veh-wheel" cx="13" cy="28" r="7.5"/><circle class="veh-wheel" cx="51" cy="28" r="7.5"/><circle class="veh-hub" cx="13" cy="28" r="2"/><circle class="veh-hub" cx="51" cy="28" r="2"/><path class="veh-body" d="M8 19.2c0-1.6 1.2-2.6 3-2.6l15-.6c2.2-3.2 5.6-4.6 10-4.6l6 .5 3 4.4-5 4.6-6 3.3H22.5l-5.5-3.6z"/><path class="veh-seat" d="M9.6 16.8l16.2-.7-1.6 3.2-13.6.5z"/><rect class="veh-engine" x="22.5" y="20.6" width="10.5" height="5.6" rx="1.6"/><circle class="veh-light" cx="46.8" cy="15" r="2"/></svg></span>
+            <span class="choice__name">Motorcycle</span>
+            <span class="choice__sub">Unit under the seat</span>
+          </button>
+          <button class="choice" type="button" role="radio" data-vehicle="car">
+            <span class="choice__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+            <span class="choice__art"><svg class="veh" viewBox="0 0 64 40" aria-hidden="true"><path class="veh-body" d="M5 27.5v-5.2c0-2.2 1.5-3.6 3.6-4L17 17l6.6-6.4c1.3-1.2 3-1.9 4.8-1.9h12.4c1.9 0 3.6.8 4.8 2.2L51 17l5.8 1.1c2.4.5 4.2 2.4 4.2 4.8v4.6z"/><path class="veh-glass" d="M20.6 17l5.4-5.2c.6-.6 1.4-.9 2.2-.9H33V17zM35.5 17v-6.1h5.4c1 0 1.8.4 2.4 1.1L48 17z"/><circle class="veh-wheel veh-wheel--solid" cx="18" cy="28" r="5.6"/><circle class="veh-wheel veh-wheel--solid" cx="48" cy="28" r="5.6"/><circle class="veh-hub" cx="18" cy="28" r="2"/><circle class="veh-hub" cx="48" cy="28" r="2"/><rect class="veh-light" x="56" y="20" width="4" height="2.6" rx="1.3"/></svg></span>
+            <span class="choice__name">Car</span>
+            <span class="choice__sub">Unit under the dashboard</span>
+          </button>
+        </div>
+        <div class="section-label">2 · Connect the Lokki Unit</div>
+        <div class="card card--row">
+          <span class="icon-circle"><svg class="svg" aria-hidden="true"><use href="#i-unit"/></svg></span>
+          <div class="grow"><div class="card__title">Lokki Unit</div><div class="card__sub">ESP32 · GPS · 4G · motion sensor</div></div>
+          <span class="badge badge--muted" id="pairUnit">Not found</span>
+        </div>
+        <div class="card pair-code" id="pairCode" hidden>
+          <div class="section-label">Pairing code</div>
+          <div class="pair-code__digits" id="pairDigits" aria-live="polite">000 000</div>
+          <p class="pair-code__help">Your Lokki Unit just beeped. Check that this code matches the sticker inside its lid.</p>
+          <button class="btn btn--ghost btn--sm" id="pairCancel" type="button">Doesn't match? Cancel</button>
+        </div>
+        <label class="field">3 · Phone number for SMS alerts
+          <input class="input" id="smsNumber" type="tel" inputmode="tel" autocomplete="tel" value="0917 123 4567">
+        </label>
+        <div class="spacer"></div>
+        <button class="btn btn--primary btn--lg btn--block" id="pairBtn" type="button">Scan for Lokki Unit</button>
+      </section>
+
+      <!-- ALERT -->
+      <section class="screen hero hero--danger alarm" data-screen="alert" role="alertdialog" aria-labelledby="alarmTitle" hidden>
+        <div class="alarm__icon blink"><svg class="svg" aria-hidden="true"><use href="#i-warn"/></svg></div>
+        <h2 class="alarm__title" id="alarmTitle">Your <span data-bind="vehicle"></span> is moving!</h2>
+        <p class="alarm__text">The Lokki Unit felt movement while you were away. The alarm is sounding, and its GPS location is being sent to you.</p>
+        <span class="badge badge--glass">Detected at <span id="alertTime"></span> · <span data-bind="spot"></span></span>
+        <div class="alarm__actions">
+          <button class="btn btn--white-danger btn--lg" data-go="track" type="button">Track it live</button>
+          <button class="btn btn--line-white btn--lg" id="dismissAlert" type="button">It's me — turn off guard</button>
+        </div>
+      </section>
+
+      <!-- HOME -->
+      <section class="screen screen--scroll" data-screen="home" aria-label="Home" hidden>
+        <div class="greet bar">
+          <span class="avatar avatar--mark" aria-hidden="true"><img src="assets/lokki-logomark.png" alt=""></span>
+          <div class="grow"><div class="greet__hi">Good day,</div><div class="greet__name">Driver</div></div>
+          <span class="badge" id="onlineBadge">Unit online</span>
+        </div>
+        <div class="hero">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge badge--glass"><svg class="svg svg--sm" aria-hidden="true"><use href="#i-moto" data-vicon/></svg> <span id="carStatus">Parked</span></span>
+            <span style="font-size:13px;font-weight:600;opacity:.9">since <span id="parkedAt"></span></span>
+          </div>
+          <div class="hero__addr">WMSU Main Campus, Normal Rd., Baliwasan, 7000 Zamboanga City</div>
+          <div class="hero__place" data-bind="spot"></div>
+          <div class="hero__note" data-bind="note"></div>
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn btn--white grow" data-go="find" type="button">Find my <span data-bind="vehicle"></span></button>
+            <button class="icon-btn icon-btn--round" data-go="spot" type="button" aria-label="Edit parking note"><svg class="svg" aria-hidden="true"><use href="#i-pen"/></svg></button>
+          </div>
+        </div>
+        <div class="card card--row">
+          <span class="icon-circle" id="guardIcon"><svg class="svg" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <div class="grow"><div class="card__title">Guard <span data-bind="guard"></span></div><div class="card__sub" id="guardHint"></div></div>
+          <button class="switch" role="switch" id="guardSwitch" type="button" aria-label="Guard"></button>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="card__title">Lokki Unit</div>
+          <div class="grid-2 tiles">
+            <div class="tile"><span class="tile__k">GPS</span><span class="tile__v" data-bind="gps"></span></div>
+            <div class="tile"><span class="tile__k">4G / SMS</span><span class="tile__v" data-bind="cell"></span></div>
+            <div class="tile"><span class="tile__k">Bluetooth</span><span class="tile__v" data-bind="ble"></span></div>
+            <div class="tile"><span class="tile__k">Power</span><span class="tile__v" data-bind="power"></span></div>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title">Latest activity</div>
+          <ul class="activity" id="recent"></ul>
+        </div>
+      </section>
+
+      <!-- FIND -->
+      <section class="screen screen--scroll zone--far" data-screen="find" id="find" aria-label="Find my vehicle" hidden>
+        <div class="head bar">
+          <h2 class="title">Find my <span data-bind="vehicle"></span></h2>
+        </div>
+        <div class="toggle" role="radiogroup" aria-label="Finder mode">
+          <button type="button" role="radio" data-mode="map">Map (GPS)</button>
+          <button type="button" role="radio" data-mode="near">Nearby (Bluetooth)</button>
+        </div>
+
+        <!-- Map mode -->
+        <div id="mapMode" style="display:flex;flex-direction:column;gap:16px">
+          <div class="card mapcard">
+            <svg class="map" id="findMap" viewBox="0 0 340 220" role="img" aria-label="Map showing you and your parked vehicle">
+              <use href="#map-base"/>
+              <line id="fmLine" x1="0" y1="0" x2="0" y2="0" class="map__route"/>
+              <g id="fmPin" class="map__pin"><circle r="15" class="map__pin-bg"/><use href="#i-moto" data-vicon x="-9" y="-9" width="18" height="18" class="map__pin-icon"/></g>
+              <g id="fmYou"><circle r="13" class="map__you-halo"/><circle r="6.5" class="map__you"/></g>
+            </svg>
+            <div class="map-meta">
+              <span class="arrow" id="arrow" aria-hidden="true"><svg class="svg" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              <div class="grow">
+                <div class="map-meta__big" id="mapDist"></div>
+                <div class="card__sub" id="mapDir"></div>
+              </div>
+              <a class="btn btn--outline btn--sm" id="mapsLink" target="_blank" rel="noopener">Open in Maps</a>
+            </div>
+          </div>
+          <div class="note" id="gpsNote" hidden>The Lokki Unit can't see the sky here, so the pin shows its last GPS fix. Switch to Nearby when you are within about 40 m.</div>
+          <div class="note" id="nearNote" hidden>You're within Bluetooth range. Switch to <b>Nearby</b> for the hot/cold finder.</div>
+        </div>
+
+        <!-- Nearby (Bluetooth) mode -->
+        <div id="nearMode" class="card radar-card" hidden>
+          <div class="radar" aria-hidden="true">
+            <div class="radar__ring"></div><div class="radar__ring"></div><div class="radar__ring"></div>
+            <div class="radar__pulse"></div>
+            <div class="radar__core"><div class="radar__dist" id="dist"></div><div class="radar__est">estimated</div></div>
+          </div>
+          <div class="zone-label" id="zoneLabel" aria-live="polite"></div>
+          <div class="zone-hint" id="zoneHint"></div>
+          <div class="bars" id="bars" role="img" aria-label="Signal strength"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="mono muted" id="rssiLine"></div>
+        </div>
+
+        <div class="note" id="foundNote" hidden>You're at your <span data-bind="vehicle"></span>! The guard turned off automatically because your phone is right next to it.</div>
+        <button class="btn btn--primary btn--lg" data-action="ping" id="pingBtn" type="button">Ping (make it beep)</button>
+        <p class="hint" id="pingHint"></p>
+      </section>
+
+      <!-- LIVE TRACKING -->
+      <section class="screen screen--scroll" data-screen="track" aria-label="Live tracking" hidden>
+        <div class="head bar">
+          <h2 class="title">Live tracking</h2>
+          <span class="badge badge--danger"><span class="live-dot blink"></span> Moving</span>
+        </div>
+        <div class="card mapcard">
+          <svg class="map" viewBox="0 0 340 220" role="img" aria-label="Map showing where your vehicle is going">
+            <use href="#map-base"/>
+            <g class="map__start"><circle id="tmStart" r="6"/></g>
+            <polyline id="tmTrail" class="map__trail" points=""/>
+            <g id="tmPin" class="map__pin map__pin--alarm"><circle r="15" class="map__pin-bg"/><use href="#i-moto" data-vicon x="-9" y="-9" width="18" height="18" class="map__pin-icon"/></g>
+          </svg>
+          <div class="map-meta">
+            <div class="grow">
+              <div class="map-meta__big" id="trackDist"></div>
+              <div class="card__sub" id="trackInfo"></div>
+            </div>
+            <a class="btn btn--outline btn--sm" id="trackLink" target="_blank" rel="noopener">Open in Maps</a>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title">Updates sent by SMS</div>
+          <ul class="activity" id="trackLog"></ul>
+        </div>
+        <button class="btn btn--primary btn--lg" data-action="ping" type="button">Sound the alarm</button>
+        <button class="btn btn--outline" id="stopTrack" type="button">I've got it back — stop tracking</button>
+      </section>
+
+      <!-- PARKING NOTE -->
+      <section class="screen screen--scroll" data-screen="spot" aria-label="Parking note" hidden>
+        <div class="head__lead bar">
+          <button class="icon-btn back" data-go="home" type="button" aria-label="Back"><svg class="svg" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <h2 class="title">Parking note</h2>
+        </div>
+        <p class="lead" style="font-size:14px">GPS pin saved automatically: WMSU Main Campus, Normal Rd., Baliwasan, 7000 Zamboanga City. Add a note for garages and basements, where GPS can't see the sky.</p>
+        <form id="spotForm" style="display:flex;flex-direction:column;gap:14px">
+          <label class="field">Floor / Level <input class="input" name="level" autocomplete="off"></label>
+          <label class="field">Zone / Pillar <input class="input" name="zone" autocomplete="off"></label>
+          <label class="field">Note <input class="input" name="note" autocomplete="off"></label>
+          <label class="photo" id="photo">
+            <span id="photoText">Add a photo of your parking spot</span>
+            <img id="photoImg" alt="Your parking spot" hidden>
+            <input type="file" accept="image/*" capture="environment" id="photoInput" aria-label="Add a photo of your parking spot">
+          </label>
+          <button class="btn btn--primary btn--lg" type="submit">Save note</button>
+        </form>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="screen screen--scroll" data-screen="history" aria-label="History" hidden>
+        <div class="bar"><h2 class="title">History</h2></div>
+        <div class="section-label">Today</div>
+        <div class="card card--list"><ul class="rows" id="historyList"></ul></div>
+        <div class="section-label">Earlier (sample data)</div>
+        <div class="card card--list">
+          <ul class="rows">
+            <li><span class="grow">Parked · Level P3, Zone A</span><time>Yesterday</time></li>
+            <li><span class="grow">Found in 1 min 40 s</span><time>Yesterday</time></li>
+            <li><span class="grow">Parked · Open lot, Row 12</span><time>Mon</time></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="screen screen--scroll" data-screen="settings" aria-label="Settings" hidden>
+        <div class="bar"><h2 class="title">Settings</h2></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title" id="lblSens">Movement sensitivity</div>
+          <div class="card__sub">How much the vehicle must move before the guard alerts you. Use High for motorcycles.</div>
+          <div class="grid-3 seg" role="radiogroup" aria-labelledby="lblSens" data-setting="sens" data-options="Low,Normal,High"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title" id="lblEvery">Location updates while moving</div>
+          <div class="grid-3 seg" role="radiogroup" aria-labelledby="lblEvery" data-setting="every" data-options="15 s,30 s,60 s"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title" id="lblVol">Buzzer volume</div>
+          <div class="grid-3 seg" role="radiogroup" aria-labelledby="lblVol" data-setting="vol" data-options="Soft,Normal,Loud"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="card__title" id="lblVib">Phone vibration in finder</div>
+          <div class="grid-3 seg" role="radiogroup" aria-labelledby="lblVib" data-setting="vib" data-options="Off,Normal,Strong"></div>
+        </div>
+        <div class="card card--row">
+          <div class="grow"><div class="card__title">Auto-disarm near vehicle</div><div class="card__sub">Turn off the guard when your phone is right next to it, so riding or driving away is not an alarm.</div></div>
+          <button class="switch" role="switch" id="autoSwitch" type="button" aria-label="Auto-disarm near vehicle"></button>
+        </div>
+        <div class="card card--row">
+          <div class="grow"><div class="card__title">SMS alerts to</div><div class="card__sub" id="smsShow"></div></div>
+          <button class="btn btn--outline btn--sm" data-go="pair" type="button">Change</button>
+        </div>
+      </section>
+
+      <!-- DOCK -->
+      <nav class="dock" id="dock" aria-label="Main" hidden>
+        <button class="dock__item" data-go="home" type="button"><svg class="svg" aria-hidden="true"><use href="#i-home"/></svg><span class="dock__label">Home</span></button>
+        <button class="dock__item" data-go="history" type="button"><svg class="svg" aria-hidden="true"><use href="#i-clock"/></svg><span class="dock__label">History</span></button>
+        <button class="dock__item" data-go="find" type="button"><svg class="svg" aria-hidden="true"><use href="#i-target"/></svg><span class="dock__label">Find my vehicle</span></button>
+        <button class="dock__item" data-go="settings" type="button"><svg class="svg" aria-hidden="true"><use href="#i-sliders"/></svg><span class="dock__label">Settings</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===================== HARDWARE SIMULATOR ===================== -->
+  <aside class="sim" id="sim" aria-label="Hardware simulator">
+    <div class="card sim__head">
+      <img class="sim__logo" src="assets/lokki-logo.png" alt="Lokki">
+      <div class="grow">
+        <h1 class="sim__title">Clickable prototype</h1>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="kicker">Simulate</div>
+      <div class="sim__grid">
+        <button class="btn btn--outline" id="simLeave" type="button">1 · Park &amp; walk away</button>
+        <button class="btn btn--outline" id="simWalk" type="button" aria-pressed="false">2 · Walk back to it</button>
+        <button class="btn btn--outline" id="simCloser" type="button">Step closer</button>
+        <button class="btn btn--outline" id="simAway" type="button">Step away</button>
+        <button class="btn btn--outline" id="simUnder" type="button" aria-pressed="false">Go underground</button>
+        <button class="btn btn--soft-danger" id="simMoved" type="button">3 · Vehicle moved</button>
+        <button class="btn btn--soft-danger" id="simPower" type="button">Cut main power</button>
+        <button class="btn btn--ghost" id="simReset" type="button">Reset prototype</button>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="kicker">Lokki Unit (on the <span data-bind="vehicle"></span>)</div>
+      <div class="unit-grid">
+        <div><span class="tile__k">GPS NEO-6M</span><span class="tile__v" data-bind="gps"></span></div>
+        <div><span class="tile__k">4G A7670</span><span class="tile__v" data-bind="cell"></span></div>
+        <div><span class="tile__k">Bluetooth</span><span class="tile__v" data-bind="ble"></span></div>
+        <div><span class="tile__k">MPU6050</span><span class="tile__v" id="mpu"></span></div>
+        <div><span class="tile__k">Guard</span><span class="tile__v" data-bind="guard"></span></div>
+        <div><span class="tile__k">Buzzer</span><span class="tile__v" id="buzzer">quiet</span></div>
+        <div><span class="tile__k">Power</span><span class="tile__v" data-bind="power"></span></div>
+        <div><span class="tile__k">Phone vibration</span><span class="tile__v" id="phoneVib"></span></div>
+      </div>
+    </div>
+
+    <div class="log">
+      <div class="kicker">Device messages (newest first)</div>
+      <ol id="log" aria-live="polite"></ol>
+    </div>
+  </aside>
+</main>
+
+<!-- Shared map drawing (streets, buildings, parking) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="map-base">
+      <rect width="340" height="220" fill="#e8eefb"/>
+      <rect x="18" y="14" width="96" height="70" rx="8" fill="#d9e2f7"/>
+      <rect x="18" y="110" width="96" height="44" rx="8" fill="#d9e2f7"/>
+      <rect x="140" y="14" width="64" height="50" rx="8" fill="#d9e2f7"/>
+      <rect x="140" y="88" width="64" height="66" rx="8" fill="#dcefe2"/>
+      <rect x="222" y="14" width="104" height="72" rx="8" fill="#dfe6fb" stroke="#b8c6ef" stroke-dasharray="4 4"/>
+      <text x="300" y="34" font-size="12" font-weight="800" fill="#7d8bb8" font-family="Plus Jakarta Sans, sans-serif">P</text>
+      <rect x="222" y="110" width="104" height="96" rx="8" fill="#d9e2f7"/>
+      <rect x="18" y="178" width="186" height="28" rx="8" fill="#d9e2f7"/>
+      <path d="M0 97H340M128 0V220M213 0V220M0 166H213" stroke="#ffffff" stroke-width="12" fill="none"/>
+      <path d="M0 97H340M128 0V220M213 0V220M0 166H213" stroke="#cfd6ea" stroke-width="1" stroke-dasharray="6 6" fill="none"/>
+    </g>
+  </defs>
+</svg>
+
+<script src="js/app.js"></script>
+</body>
+</html>
